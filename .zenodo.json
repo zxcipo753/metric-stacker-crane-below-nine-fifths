@@ -2,7 +2,7 @@
   "title": "Deterministic polynomial-time approximation strictly below 9/5 for the symmetric metric Stacker Crane Problem",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publication_date": "2026-12-28",
   "creators": [
     {
@@ -14,7 +14,7 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "<p>We give a deterministic polynomial-time approximation with ratio 9/5 &minus; 1/800,000,000 = 1,439,999,999/800,000,000 for the symmetric metric Stacker Crane Problem. This improves the 9/5 guarantee of Frederickson, Hecht, and Kim (1978) for a single vehicle serving directed requests on a closed, nonpreemptive route.</p><p>At each distance scale the assignment can discount one departure per component. Connecting the assignment cycles then costs less, enough to cover the discounts. A packing bound on trees controls the number of candidate departure locations weighted by scale. For optimum cost O &gt; 0 and optimal empty travel E, the long-arc tour costs at most O + 2E &minus; E<sup>2</sup>/(25,600,000 O). The optimal approximation ratio remains open.</p>",
+  "description": "<p>We give a deterministic polynomial-time approximation with ratio 9/5 &minus; 1/800,000,000 = 1,439,999,999/800,000,000 for the symmetric metric Stacker Crane Problem. This improves the 9/5 guarantee of Frederickson, Hecht, and Kim (1978) for a single vehicle serving directed requests on a closed, nonpreemptive route.</p><p>At each distance scale the assignment can discount one departure per component. Connecting the assignment cycles then costs less, enough to cover the discounts. A packing bound on trees controls the number of candidate departure locations weighted by scale. For optimum cost O &gt; 0 and optimal empty travel E, the long-arc tour costs at most O + 2E &minus; E<sup>2</sup>/(25,600,000 O). The optimal approximation ratio remains open.</p><p>Version 1.0.1 attaches the Stage-1 Lean 4 companion archive (metric-stacker-crane-below-nine-fifths-lean4-v101.tar.gz: 148/148 verified roots, 10,616 kernel-checked declarations; exact formalization scope documented in SCOPE.md; manuscript and verification script unchanged from v1.0.0).</p>",
   "keywords": [
     "Stacker Crane Problem",
     "approximation algorithms",

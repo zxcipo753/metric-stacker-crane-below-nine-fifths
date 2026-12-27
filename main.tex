@@ -1,0 +1,859 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=24mm,bottom=25mm,footskip=14mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Deterministic polynomial-time approximation strictly below 9/5 for the symmetric metric Stacker Crane Problem},
+  pdfauthor={Qian Peng and Peiwei Wu},
+  pdfkeywords={Stacker Crane Problem, approximation algorithms, weighted matching, metric routing}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\Part}{\mathcal P}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\mbox{\textup{doi:}\nolinkurl{#1}}}}
+\newcommand{\ratio}{\frac95-\frac{1}{800\,000\,000}}
+\newcommand{\exactratio}{\frac{1\,439\,999\,999}{800\,000\,000}}
+\setlength{\emergencystretch}{1.4em}
+\clubpenalty=10000
+\widowpenalty=10000
+\raggedbottom
+\title{Deterministic polynomial-time approximation\\
+strictly below $9/5$ for the symmetric metric\\
+Stacker Crane Problem}
+\author{Qian Peng\thanks{Corresponding author: \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}
+\and Peiwei Wu}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a deterministic polynomial-time approximation with ratio
+\[
+  \ratio=\exactratio
+\]
+for the symmetric metric Stacker Crane Problem, improving the $9/5$ guarantee of
+Frederickson, Hecht, and Kim (1978). The algorithm discounts selected empty
+moves in a minimum-cost assignment. At each distance scale, one auxiliary row
+and column per eligible component limit the discount to a single departure.
+The resulting decrease in the cost of connecting the assignment cycles pays
+for the discounts. A packing argument on trees bounds the total number of
+candidate departure locations weighted by scale, independently of the range
+of distances. This gives a small absolute improvement in the worst-case
+guarantee. The optimal polynomial-time approximation ratio remains open.
+\end{abstract}
+
+\section{Introduction}
+
+A vehicle carries one load at a time. Each request specifies a pickup and a
+delivery, and the vehicle must finish that delivery before taking another
+load. The loaded travel is fixed. The choice of service order determines
+how far the vehicle travels empty, including its return to the first pickup.
+
+Frederickson, Hecht, and Kim~\cite{fhk} obtained a $9/5$ approximation by
+taking the cheaper of two tours. To see where the two estimates meet, write
+$O$ for the optimum total cost and $E$ for its empty travel. The long-arc
+construction assigns deliveries to pickups and connects the resulting
+cycles. It costs at most $O+2E$. The short-arc construction starts with a
+tree on the requests and corrects its degree parities. It costs at most
+$2O-E/2$. Both bounds give $9O/5$ when $E=2O/5$.
+
+We improve the first estimate. An empty move can do two jobs at once. It
+can supply a successor to a request and connect two parts of the instance
+that would otherwise have to be joined at extra cost. A cheapest assignment
+may miss this second benefit completely. The difficulty is to reward
+connections without paying repeatedly for the same reduction in tree cost.
+
+\begin{theorem}\label{thm:main}
+For directed requests in a finite symmetric metric with binary rational
+distances, a deterministic polynomial-time algorithm returns a closed,
+nonpreemptive, capacity-one tour of cost at most
+\[
+  \left(\ratio\right)O.
+\]
+For $O>0$ its best long-arc candidate alone costs at most
+$O+2E-E^2/(25\,600\,000\,O)$.
+\end{theorem}
+
+The result allows arbitrary finite metrics. For comparison, Chen, Shi, and
+Xu~\cite{csx} obtain an exact algorithm on networks of fixed topology,
+parameterized by cycle rank and the number of branch vertices. At the
+other extreme, taking every pickup equal to its own delivery recovers the
+metric traveling salesman problem. Our saving concerns the case where both
+loaded and empty travel contribute substantially to the optimum.
+
+\paragraph{Outline.}
+Let $W$ be the minimum cost of a tree connecting the requests, with the two
+ends of each request identified. We have $W\le E$. If the gap $E-W$ is
+large, the ordinary assignment bound $O+2W$ already improves on $O+2E$.
+If the gap is small, many optimal empty moves leave different components
+at their respective distance scales. We allow one discounted departure per
+component and scale. Several matchings try different locations for these
+departures. The key estimate, Lemma~\ref{lem:packing}, bounds the cost of
+this choice in the analysis. Its proof trims auxiliary trees and replaces
+long segments by short links between trees. Neither the optimal order nor
+the auxiliary trees are inputs to the algorithm.
+
+\section{Two constructions for closed tours}\label{sec:tours}
+
+\paragraph{Model.}
+Let $\rho$ be the metric. Write $p_i,d_i$ for the pickup and delivery
+\emph{occurrences} of request $i$, even when several occurrences lie at one
+location. For $n\ge1$ requests put
+\[
+ A=\sum_{i=1}^n\rho(p_i,d_i),\qquad
+ E=\min_{\pi\text{ an }n\text{-cycle}}\sum_{i=1}^n\rho(d_i,p_{\pi(i)}),
+ \qquad O=A+E.
+\]
+Every feasible tour induces a cyclic order. Direct travel between consecutive
+services can only decrease its cost, and every cyclic order is realizable.
+This proves the formula for $O$. An obligatory depot can be included as a
+zero-length request by rotating the tour to start there. The empty instance
+requires no travel. The proof also allows fixed service costs at least the
+corresponding distances, with $A$ equal to their sum. All empty moves,
+including reverse traversals, still cost their metric lengths.
+
+\subsection{The tree cost at every threshold}
+
+Give the complete undirected graph on requests the weights
+\[
+ w_{ij}=\min\{\rho(x,y):x\in\{p_i,d_i\},\ y\in\{p_j,d_j\}\}.
+\]
+Keep a realizing pair of terminals for each edge. The weights need not
+satisfy the triangle inequality. Let $\Part(t)$ be the partition into
+components of edges of weight at most $t$, and let $k(t)=|\Part(t)|$.
+We also regard a component as the set of all its terminal occurrences.
+
+If a family $F$ of request links is available for free, let $k_F(t)$ count
+components after including these links at every threshold. The minimum
+spanning tree cost in this graph is
+\begin{equation}\label{eq:integral}
+ W_F=\int_0^\infty (k_F(t)-1)\,dt.
+\end{equation}
+Indeed, any spanning tree has at least $k_F(t)-1$ edges heavier than $t$.
+Integrating the number of such edges gives its length. In nondecreasing
+order of weight, accept each edge whose ends are still in different
+components. After all edges up to $t$ have been considered, each rejected
+edge already has its ends connected. Thus the accepted forest realizes
+the threshold partition and attains equality simultaneously for all $t$.
+This is Kruskal's rule~\cite{kruskal}. Fix such a tree $T$ with no free
+links and write $W=W_\varnothing$. The optimal empty moves connect all
+requests at total request-edge cost at most $E$, so $W\le E$.
+
+\subsection{Assignment and parity correction}
+
+\paragraph{Long arcs.}
+An assignment $M$ is a bijection from delivery occurrences to pickup
+occurrences, of total distance $c(M)$. A request may succeed itself. Include
+the corresponding undirected request links for free when computing $W_M$.
+The service arcs and the assigned empty moves form directed cycles. Connect
+them by the paid edges of a tree of cost $W_M$, inserting both directions
+of each such edge at its realizing terminals. The tour bound is
+\begin{equation}\label{eq:patch}
+ A+c(M)+2W_M .
+\end{equation}
+In particular an ordinary minimum-cost assignment gives at most $O+2W$,
+since the optimal empty moves form an assignment and $W_M\le W$.
+
+\paragraph{Short arcs.}
+The odd-degree requests of $T$ are even in number by the degree sum.
+Find a minimum-weight perfect matching on them in the shortest-path
+distances of the request graph and add the realizing paths to $T$ with
+multiplicities. To bound the price, follow the optimal cyclic order from
+each odd request to the next odd request. Each resulting portion has
+request-graph length at most the sum of its empty moves. Taking alternate
+portions gives two pairings of combined price at most $E$. For two odd
+requests these are two routes for the same pair. An empty odd set costs
+zero. Thus the added paths cost at most $E/2$ and all degrees become even.
+
+Realize each edge at its chosen terminal occurrences. At each terminal,
+pair incident half-edges as far as possible. At a request the two terminal
+degrees have the same parity, so any leftovers consist of one half-edge at
+each terminal. Pair these two. Following the pairs partitions the edges
+into closed trails on the requests. Orient each trail. At pickup $i$ the
+external outdegree minus indegree $s_i$ lies in $\{-1,0,1\}$, because all
+pairs at that terminal cancel. The difference at the delivery is $-s_i$.
+Insert the forward service once and $1+s_i$ empty reverse copies. This
+balances the pickup since $s_i+1-(1+s_i)=0$, and likewise the delivery.
+Reversing all trail orientations negates every $s_i$. The two costs for
+reverse copies sum to $2\sum_i\rho(p_i,d_i)\le 2A$. The cheaper choice
+therefore gives the bound
+\begin{equation}\label{eq:short}
+ 2A+W+E/2\le 2O-E/2 .
+\end{equation}
+
+\paragraph{Extracting the service order.}
+Each directed multigraph is balanced and connected upon forgetting
+directions. Starting at a vertex with an outgoing arc, follow unused arcs
+until stuck. Balance forces the walk to close at its start. If any arcs
+remain, connectivity gives a vertex on the walk incident to an unused arc.
+The unused arcs are balanced, so one can start another closed walk there
+and splice it into the first. Repetition gives an Euler circuit, as in
+Hierholzer's method~\cite{hierholzer}. Shortcut only the empty portions
+between successive services. In the short-arc construction the half-edge
+pairing served solely to orient the edges. The circuit may use different
+pairs at each terminal. It never uses an unpriced transfer between the
+two terminals of a request.
+
+\section{Discounted assignments}\label{sec:gates}
+
+\subsection{Two examples that motivate the rule}
+
+\paragraph{The cost of connecting a cheapest assignment.}
+Take $k\ge2$ groups, each containing sites $p,y,x$ at coordinates
+$0,3/4,1$ on a line. Give each group the three requests
+\[
+ p\longrightarrow x,\qquad x\longrightarrow y,\qquad y\longrightarrow x .
+\]
+Set every intergroup distance to $1+\eta$ for $\eta>0$. This is a metric
+since each group has diameter one. Every cheapest assignment stays within
+the groups. Indeed, deleting its intergroup edges would expose equal
+numbers of deliveries and pickups in each group. They could be paired
+internally for at most one per edge, strictly improving any assignment
+with a crossing. Within each group the sum of delivery coordinates minus
+the sum of pickup coordinates is one, a lower bound on the cost. Matching
+the coincident pairs and sending the remaining $x$ to $p$ attains it.
+
+The requests in each group are connected at zero price. Every tour must
+leave each group, and doing the three services in the displayed order in
+each group attains this lower bound on empty travel. Consequently
+\[
+ A=3k/2,\qquad E=k(1+\eta),\qquad c(M)=k,\qquad W_M=W=(k-1)(1+\eta).
+\]
+For $\eta=1/k$, the expression in~\eqref{eq:patch} divided by $O$ tends
+to $9/5$. This limits the estimate before shortcutting. It gives no lower
+bound on the cost of the final service order.
+
+\paragraph{The cost of rewarding every crossing.}
+Take two groups, each with five copies of a request between two sites at
+distance one. All intergroup distances are $9/8$. At threshold $r=1/2$
+the groups are exactly the two components. Discount every crossing by
+$r/2$ and its price becomes $7/8$, below every internal price. An
+all-crossing assignment exists, so every minimizing assignment uses ten
+crossings. Its discounted cost $L$ satisfies
+\[
+ W=9/8,\qquad W_M=0,\qquad c(M)=90/8,\qquad L=70/8.
+\]
+Here $c(M)+2W_M>2W+L$. One opposite pair already connects the
+groups, yet the rule pays for all ten. We therefore limit the number of
+discounted departures from each component.
+
+\subsection{Candidate locations and matchings}
+
+Use the powers of two $r$ for which some positive delivery-to-pickup
+distance lies in $[2r,4r)$. There are at most $n^2$ such scales. For each
+$U\in\Part(r)$ list the deliveries in $U$ within distance $4r$ of some
+terminal outside $U$. In a fixed order greedily take a maximal subset
+$Z_{r,U}$ with pairwise distances strictly greater than $r/8$. Call these
+deliveries \emph{marks}. Each listed delivery lies within $r/8$ of a mark
+by maximality. Number the marks locally from one in order of selection.
+Write
+\[
+ N_r=\sum_{U\in\Part(r)}|Z_{r,U}|,\qquad P=\sum_r rN_r,\qquad
+ J=\max_{r,U}|Z_{r,U}|,
+\]
+with $J=0$ for no marks. In particular $N_r=0$ if $k(r)=1$.
+
+In addition to the ordinary assignment, solve one minimum-weight bipartite
+perfect matching for each $1\le j\le J$. In run $j$, each pair $(r,U)$
+with a $j$th mark $z$ contributes one auxiliary row and one auxiliary
+column, together called a \emph{gate}. Denote the gate by $h$. The only
+allowed entries, with $d$ a real delivery and $p$ a real pickup, are
+\[
+\begin{array}{@{}llll@{}}
+\toprule
+\text{Row}&\text{Column}&\text{Condition}&\text{Cost}\\
+\midrule
+ d&p&\text{all pairs}&\rho(d,p)\\
+ h&h&\text{same gate}&0\\
+ d&h&d\in U&\rho(d,z)\\
+ h&p&p\notin U&\rho(z,p)-r/2\\
+\bottomrule
+\end{array}
+\]
+An unused gate matches to itself. Otherwise its column receives one real
+delivery and its row takes one real pickup. Suppress the gate, assigning
+this delivery directly to this pickup. All real rows and columns occur
+once, so the result is an assignment $M$. Use the construction
+of~\eqref{eq:patch} for every run, including the ordinary one. Return the
+cheapest resulting tour or the tour of~\eqref{eq:short}, whichever costs
+less. All choices, including ties, can follow fixed input and index orders.
+
+\begin{lemma}\label{lem:discount}
+If a run has matching value $L$, its tour costs at most $A+2W+L$.
+\end{lemma}
+\begin{proof}
+Let $b_r$ count the used gates at scale $r$. Suppression and the triangle
+inequality give $c(M)\le L+\sum_r rb_r/2$. To pay for the last sum, fix
+$r/2<t<r$ and contract the components of $\Part(t)$. Each used gate at
+scale $r$ supplies a link between distinct contracted vertices, because
+its ends already lie in different components at $r$. Its tail is distinct
+from every other such tail since there is only one gate per $U$ at this
+scale and $\Part(t)$ refines $\Part(r)$.
+
+The nontrivial connected pieces of these links therefore contain at least
+$b_r$ vertices altogether. A piece on $v\ge2$ vertices reduces the count
+by $v-1\ge v/2$, even in the presence of parallel or opposite links.
+Including the other assignment links can only reduce the count further.
+Hence $k(t)-k_M(t)\ge b_r/2$. The intervals $(r/2,r)$ are disjoint over
+the scales, so~\eqref{eq:integral} gives
+\[
+ 2(W-W_M)\ge 2\sum_r (r/2)(b_r/2)=\sum_r rb_r/2.
+\]
+Substituting in~\eqref{eq:patch} proves the claim.
+\end{proof}
+
+\section{Counting the candidate locations}\label{sec:packing}
+
+A bound on the number of marks at a single scale would leave a factor
+depending on the number of scales. We instead account for a mark by
+removing length from a tree that will be used again at larger scales.
+Near the leaves we can trim the tree directly. Far from the leaves, a
+mark lies near another component, and we can use this proximity to replace
+a long part of the tree by a shorter link.
+
+\begin{lemma}\label{lem:packing}
+For any finite set of dyadic scales, suppose the marks in each
+$U\in\Part(r)$ are pairwise farther than $r/8$ apart and each has a
+terminal outside $U$ at distance at most $4r$. Then
+\begin{equation}\label{eq:packing}
+ P=\sum_r rN_r\le 200\,000(A+W).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We work with finite trees made of real intervals, using their intrinsic
+path distances. For an ambient space, realize the complete graph on the
+distinct metric locations by segments of their prescribed lengths with
+the shortest-path distance. The triangle inequality preserves all terminal
+distances. Map each tree edge to a path of its length in this space.
+Intrinsic distance then dominates distance between images. When joining
+two points we may map a new abstract edge to a shortest path between their
+images. Intersections of images do not identify points of the abstract
+tree. Zero-length edges may be contracted.
+
+\paragraph{The invariant.}
+Separate the scales by exponent modulo ten and omit scales with $k(r)=1$.
+Process each nonempty class in increasing order. Consecutive scales in
+one class have ratio at least $1024$. Just before processing $r$, we
+require a separate tree for every $U\in\Part(r)$. Each terminal of $U$
+has a representative in its tree whose image is within $r/64$ of the
+terminal. At the first scale in the class take the service segments and
+the edges of $T$ of weight at most that scale, using their realizing
+terminals. Contracting each service segment recovers the corresponding
+forest of $T$, so these are trees on occurrences before any zero-length
+contractions. All initial errors vanish.
+
+Put $k=k(r)$. Choose an outside witness for each mark as in the hypothesis.
+Color the $k$ components as sources or sinks so that at least $N_r/4$
+marks lie in sources with witness in a sink. Independent fair colors have
+this expectation, since the two components of each pair differ. Retain
+these $G\ge N_r/4$ marks for this step. Only sources will be trimmed.
+Keeping the sinks intact will let us use the witnesses even after earlier
+exchanges. This coloring is used only to prove the bound.
+
+\paragraph{Trimming the sources.}
+In a source tree of diameter $D_0\le6r$ take the midpoint of a diameter
+as a singleton core. A diameter midpoint is within $D_0/2$ of every point.
+Indeed, if a point projects to distance $a$ along the diameter and lies
+at distance $b$ from it, maximality gives $b\le\min(a,D_0-a)$, whence
+$b+|a-D_0/2|\le D_0/2$.
+
+For $D_0>6r$ retain the points with two distinct directions each reaching
+distance at least $3r$, where a direction is a component after removing
+the point. This core is closed. It is the finite union of paths between
+original leaves trimmed by $3r$ at each end, ignoring paths shorter than
+$6r$. It contains the midpoint of a diameter. The path between any two
+distinct core points extends at each end by $3r$ away from the path,
+so all intermediate points also belong to the core.
+
+Root the tree at the diameter midpoint. For a point more than $3r$ from
+the root, move $3r$ towards the root. The new point has one direction
+back to the original point and another through the root to a diameter
+end in a different root branch. Both reach $3r$. Points nearer the root
+are within $3r$ of the root itself. Thus nearest-point projection onto
+the core moves every representative by at most $3r$ in either case.
+The projection is unique by the tree property and connectedness of the core.
+
+Each leaf of a nonsingleton core has an outward path of length $3r$ by
+the two-direction condition. These paths lie outside the core except at
+their starting points and have disjoint interiors, since a path outside
+the core between two leaves would contradict uniqueness of paths.
+Let $D$ be the total length discarded from sources. Split the nonsingleton
+cores into chains at leaves and vertices of degree at least three.
+After suppressing degree-two vertices, a tree with $\ell$ leaves has at
+most $\ell-2$ branch vertices by the degree sum, hence at most $2\ell-3$
+chains. Summing over cores gives the following bound on the chain count $q$,
+\begin{equation}\label{eq:chains}
+ q\le 2D/(3r).
+\end{equation}
+
+\paragraph{Selecting points along the chains.}
+Project the representatives of the retained marks onto their cores. On
+each chain consider the projections farther than $12r$ along the chain
+from both ends. Select a maximal subset mutually farther than $24r$ apart
+along the chain, retaining one corresponding mark for each selected point.
+Let $X$ be the total number selected. Reserve the segment of radius $12r$
+about each such point. The segments are disjoint and lie strictly inside
+unbranched chains.
+
+To count the retained marks, return to their representatives before
+trimming. In the same source tree two of them have intrinsic distance
+greater than
+\[
+ r/8-2r/64=3r/32>2r/24 .
+\]
+Their intrinsic balls of radius $r/24$ are therefore disjoint. Each ball
+has length at least $r/24$ if a path from the center reaches that distance.
+Otherwise it contains the whole tree. A tree shorter than $r/24$ holds
+at most one representative of a retained mark, so allowing $k$ exceptions
+suffices.
+
+Outside the cores the balls occupy length at most $D$. The intersection
+of a ball with a core lies within $r/24$ of the center's projection, since
+the path to any core point goes through that projection. On a given chain
+the covered portions lie within $13r$ of an end or within $25r$ of a
+selected point on the chain. In fact, projections on that chain are within
+$12r$ of an end or within $24r$ of a selected point by maximality.
+A path from a projection elsewhere enters through an end. Singleton cores
+have zero length. Using~\eqref{eq:chains} gives
+\[
+ \frac{r}{24}(G-k)\le D+26rq+50rX
+ \le \left(1+\frac{52}{3}\right)D+50rX\le20(D+4rX).
+\]
+Since $N_r\le4G$ and $4\cdot24\cdot20\le2000$, we obtain
+\begin{equation}\label{eq:local}
+ rN_r\le4rk+2000(D+4rX).
+\end{equation}
+
+\paragraph{Exchanging segments for links.}
+For each selected mark join its projected point to its witness's
+representative in the untrimmed sink. The link has length at most
+\[
+ 3r+r/64+4r+r/64<8r.
+\]
+Process the links one at a time. If the endpoints are in different current
+trees, join them. Otherwise the existing path to the witness must start
+along one of the two halves of the reserved segment and follow that half
+for at least $12r$.
+
+To justify this last assertion inductively, the witness belonged to an
+originally separate sink tree. Earlier links ended only at sink points and
+other selected points. Each earlier deletion was confined to the reserved
+segment of its own selected point. Thus the present point still has degree
+two. Neither reserved half contains a branch, a link endpoint or a previous
+deletion. The path cannot reach the sink before leaving the segment.
+Insert the link and delete the open first $12r$ of the old path, keeping
+both boundary points. This breaks the unique cycle without detaching any
+subtree, and leaves all remaining reserved segments intact.
+
+At most $k-1$ links joined distinct trees, since a cycle exchange preserves
+the component count. If $L_0$ was the total length before trimming, the
+resulting length is at most
+\begin{equation}\label{eq:exchange}
+ L_0-D+8rX-12r\bigl(X-(k-1)\bigr)
+ = L_0-(D+4rX)+12r(k-1).
+\end{equation}
+Move each source representative to its projection and, if that point is
+deleted, to a boundary of the deleted interval. The successive movements
+cost at most $3r$ and $12r$ in the respective trees. A boundary survives
+all later deletions by disjointness. The image error is now at most
+$r/64+3r+12r<16r$.
+
+\paragraph{Passing to the next scale.}
+Let $s\ge1024r$ be the next scale of this class, if it exists.
+Each current tree combines whole components of $\Part(r)$ within one
+member of $\Part(s)$. Indeed every new link arose from a mark and witness
+at distance at most $4r$, so their requests are adjacent at threshold $s$.
+Process the edges of $T$ of weights in $(r,s]$. Whenever their ends are
+in distinct trees join the representatives of the realizing terminals.
+Since the edges of $T$ through $s$ induce $\Part(s)$, this gives exactly
+one tree per new component. The representatives need not move, and
+$16r\le s/64$ restores the invariant. Each join for weight $w$ costs at
+most $w+32r$, and at most $k-1$ joins are needed. The initial tree edges
+and those processed later in the class use disjoint weight ranges, of
+total nominal cost at most $W$.
+
+\paragraph{Summing the length changes.}
+Sum over the processed scales of all classes and put
+$S=\sum_r r(k(r)-1)$. On $(r/2,r)$ we have $k(t)\ge k(r)$, so
+disjointness and~\eqref{eq:integral} imply $S\le2W$. Within each class
+the final length is nonnegative. Telescope~\eqref{eq:exchange}, adding
+the initialization and merging costs. Writing $D_r,X_r$ for the quantities
+at scale $r$ gives
+\[
+ \sum_r(D_r+4rX_r)
+ \le 10(A+W)+(12+32)S\le 10A+98W .
+\]
+Every processed scale has $k(r)\le2(k(r)-1)$, and omitted scales have no
+marks. Hence~\eqref{eq:local} yields
+\[
+ P\le8S+2000(10A+98W)
+ \le 20\,000A+196\,016W\le200\,000(A+W).
+ \qedhere
+\]
+\end{proof}
+
+\newpage
+\section{Comparison with an optimal tour}\label{sec:comparison}
+
+Fix an optimal cyclic order and put $\Delta=E-W$. For each scale $r$,
+let $m_r$ be the number of its empty moves of length in $[2r,4r)$.
+Let $g_r$ count the distinct components of $\Part(r)$ from which at least
+one such move goes to a different component. A move within a component
+earns no discount, and repeated departures count just once. The next
+lemma bounds both losses by the same slack $\Delta$.
+
+\begin{lemma}\label{lem:exits}
+The weighted number of distinct departures satisfies
+\begin{equation}\label{eq:exits}
+ H:=\sum_r rg_r\ge E/4-\Delta .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $a(t)$ count optimal empty moves longer than $t$. Its integral is $E$.
+When $k(t)>1$ the cyclic order exits every component of $\Part(t)$, and
+each exit is longer than $t$. Consequently $a(t)-(k(t)-1)$ is nonnegative
+for every $t$, and its integral is $\Delta$ by~\eqref{eq:integral}.
+
+Fix $r<t<2r$. All $m_r$ moves are longer than $t$. At most $g_r$
+components of $\Part(t)$ can use them as exits. Indeed an exit at $t$
+was already an exit at $r$, and several of its possible tail components
+at $r$ may now have merged. If $k(t)>1$, at least $k(t)-g_r$ components
+need other exits, giving $a(t)\ge m_r+k(t)-g_r$. For $k(t)=1$ we still
+have $a(t)\ge m_r$. In both cases
+\[
+ a(t)-(k(t)-1)\ge m_r-g_r.
+\]
+The intervals $(r,2r)$ are disjoint. Integration gives
+$\sum_r r(m_r-g_r)\le\Delta$. Each positive empty length lies in exactly
+one band and is less than $4r$ there, so $\sum_r rm_r\ge E/4$.
+Subtracting proves~\eqref{eq:exits}.
+\end{proof}
+
+\subsection{Finding a useful local index}
+
+For each component counted by $g_r$, choose one optimal move $d\to p$
+witnessing its departure. Its delivery was listed because the pickup
+outside the component lies at distance less than $4r$. Choose a mark
+$z$ within $r/8$ of $d$ and assign the move to the local index $j$ of
+that mark. Let $H_j$ be the sum of $r$ over moves assigned to index $j$.
+
+All the moves assigned to $j$ can use their gates simultaneously in run
+$j$. The chosen gates are distinct, and no optimal move belongs to two
+bands. The other moves go directly to their assigned pickups, and the
+remaining gates match to themselves. Each replacement has cost
+\[
+ \rho(d,z)+\rho(z,p)-r/2
+ \le \rho(d,p)+2(r/8)-r/2=\rho(d,p)-r/4.
+\]
+Thus the minimum matching value in run $j$ is at most $E-H_j/4$.
+Writing $B$ for the cost of the best long-arc tour, Lemma~\ref{lem:discount}
+and the ordinary run give
+\begin{equation}\label{eq:best}
+ B\le O+2W-\tfrac14\max_j H_j ,
+\end{equation}
+where the empty maximum is zero.
+
+We have $\sum_j H_j=H$. Also $\sum_j jH_j\le P$, since each component
+contributes only once per scale and its chosen index is at most the size
+of its mark set. Expanding the square and counting each off-diagonal
+product twice yields
+\begin{equation}\label{eq:moment}
+ H^2\le 2\sum_j H_j\sum_{i\le j} H_i
+ \le 2\Bigl(\max_i H_i\Bigr)\sum_j jH_j
+ \le 2P\max_j H_j .
+\end{equation}
+The first moment of the local indices thus controls the loss from trying
+one index at a time, even if a single component has a very long list.
+
+\newpage
+\subsection{The approximation ratio}
+
+If $O=0$, the ordinary construction already costs zero. Otherwise take
+$C=200\,000$. Lemma~\ref{lem:packing} gives $P\le C(A+W)\le CO$.
+In~\eqref{eq:moment} replace $P$ by $CO$ before dividing. This covers
+$P=0$ as well, when $H=0$. With $x_+=\max\{x,0\}$,
+equations~\eqref{eq:exits}--\eqref{eq:moment} give
+\begin{equation}\label{eq:quadratic}
+ B\le O+2E-2\Delta-\frac{(E/4-\Delta)_+^2}{8CO}
+ \le O+2E-\frac{E^2}{128CO}.
+\end{equation}
+Indeed $(E/4-\Delta)_+^2\ge E^2/16-E\Delta/2$ by expansion for
+$\Delta\le E/4$ and by nonpositivity of the right side otherwise. The
+remaining term in the upper bound is $-(2-E/(16CO))\Delta\le0$.
+
+Put $e=E/O\in[0,1]$. By~\eqref{eq:quadratic} and~\eqref{eq:short} the
+returned ratio is at most the smaller of
+\[
+ f(e)=1+2e-\frac{e^2}{128C},\qquad g(e)=2-e/2.
+\]
+For $e\le2/5$, we have $f'(e)=2-e/(64C)>0$ and hence
+$f(e)\le f(2/5)=9/5-1/(800C)$. For $e\ge2/5$ take the convex
+combination that cancels the linear terms,
+\[
+ \min\{f(e),g(e)\}\le\tfrac15 f(e)+\tfrac45 g(e)
+ =\frac95-\frac{e^2}{640C}
+ \le\frac95-\frac{1}{4000C}.
+\]
+Since $4000C=800\,000\,000$, both ranges give the claimed guarantee.
+
+\section{Running time}\label{sec:time}
+
+For a positive rational price $c$, the numerator and denominator bit
+lengths give two consecutive possibilities for $\lfloor\log_2 c\rfloor$.
+A comparison with a power of two selects the correct one, and
+$r=2^{\lfloor\log_2 c\rfloor-1}$ is the unique scale with $2r\le c<4r$.
+Only occupied bands are needed, so there are at most $n^2$ scales regardless
+of the aspect ratio. Each scale has at most $n$ marks, hence $J\le n$.
+There are at most $n+1$ bipartite matchings, each with at most $n+n^3$
+vertices on each side, and one undirected matching on at most $n$ vertices.
+All bipartite instances admit the ordinary assignment with every gate
+unused. Forbidden entries are simply absent. The odd set admits a perfect
+matching because it is even and the distance graph on it is complete.
+
+All shortest paths needed in Section~\ref{sec:tours} can be computed by
+minimizing over walks with at most $h$ edges for $h=0,\ldots,n-1$.
+At each step keep the preceding value or extend a walk by one edge,
+recording a minimizing choice. Nonnegative cycles can be deleted. The
+tree computations, greedy selections, path expansions, and tour extractions
+all use polynomially many operations. The band endpoints have polynomial
+bit length, as do sums of polynomially many input distances and discounts.
+Appendix~\ref{app:matching} gives a self-contained polynomial bound for
+the matching primitive. This completes the proof of Theorem~\ref{thm:main}.
+
+\paragraph{Real arithmetic.}
+One can also avoid finding dyadic exponents. Choose the smallest remaining
+positive delivery-to-pickup distance $c$, set $r=c/2$, remove the prices
+in $[2r,4r)$, and repeat until none remain. The next price is at least
+$4r$, so successive scales have ratio at least two. The bands cover each
+positive price once, and both families of integration intervals remain
+disjoint within their respective arguments. Grouping by position in the
+sorted scale list modulo ten gives separation at least $2^{10}$ in each
+class of Lemma~\ref{lem:packing}. Thus the same proof uses polynomially
+many real arithmetic operations and comparisons.
+
+\newpage
+\section{Finite checks}\label{sec:checks}
+
+The companion script uses integers and exact fractions. It compares the
+returned tours with optima obtained by enumerating cyclic orders with the
+first request fixed. There are $33\,377$ comparisons, comprising $32\,768$
+labeled six-terminal arrays with off-diagonal entries in $\{1,2\}$, $203$
+partitions of six occurrences with unit distance between distinct classes,
+three two-group examples, $400$ seeded instances on one to eight requests,
+and three instances of seven zero-length requests at separated locations.
+The first two families share the all-unit metric.
+
+The script checks feasible row and column potentials of equal value for
+each of $67\,374$ assignments, the component savings at threshold changes,
+the optimal departures and index sums, the parity correction, the Euler
+circuits, the shortcut orders, and the ratio. It uses a Hungarian
+assignment algorithm~\cite{kuhn} and shortest-path relaxation~\cite{floyd}.
+Subset recursion for the small parity matchings and enumeration of optimal
+orders take exponential time and serve only as tests. The script does
+not implement the general matching proof in Appendix~\ref{app:matching}.
+
+A separate simulation checks tree distances with representative error
+bounds, trimming, chain counts, exchanges, and length sums. It uses the
+two-group, seeded, and separated examples and six larger instances built
+from copies of trees. The latter six have no optimum enumeration. The
+simulation exercises $1\,319$ scale steps, including $96$ cycle cuts and
+$102$ transitions to later scales in a class. The approximation guarantee
+and its running time are proved analytically.
+
+\appendix
+\section{Minimum-cost perfect matching}\label{app:matching}
+
+We give the primal-dual blossom algorithm of Edmonds~\cite{flowers,poly}
+in the form needed here. Let a loopless undirected graph on $N$ vertices
+admit a perfect matching. Parallel edges may keep their identities. Shift
+all costs by the same constant if necessary to make them nonnegative.
+Every perfect matching has $N/2$ edges, so this preserves the minimizers.
+
+\subsection{A lower bound and the contraction record}
+
+Keep an unrestricted variable $y_v$ for each vertex and a nonnegative
+variable $z_B$ for each stored nonsingleton odd set $B$. Initially all
+variables are zero and no sets are stored. Maintain, for each edge $uv$,
+\begin{equation}\label{eq:dual}
+ y_u+y_v+\sum_{B:\,|\{u,v\}\cap B|=1} z_B\le c_{uv}.
+\end{equation}
+An edge attaining equality is \emph{tight}. A perfect matching crosses
+each odd cut at least once, because the vertices paired internally are
+even in number. Summing~\eqref{eq:dual} on the matching therefore gives
+the lower bound $\sum_v y_v+\sum_B z_B$ on its cost.
+
+Stored sets are nested or disjoint. A current node is a maximal stored
+set or an uncovered singleton. To create a nonsingleton, contract an odd
+cycle of at least three current nodes. Store the children in cyclic order,
+with the tight cycle edges and their original endpoints. The union has
+odd cardinality since all its children do. Keep the nested records.
+
+Each node can match all its vertices internally except any one specified
+vertex, using tight edges. This holds for a singleton. Otherwise leave the
+child containing the specified vertex unpaired on the cycle, and pair
+successive remaining children along the cycle. In the unpaired child
+recurse with the same specified vertex. In each paired child expose the
+endpoint of its selected cycle edge. This induction also shows that a
+node with one external matching edge lifts to a matching crossing every
+stored cut inside it exactly once, by specifying the endpoint of that
+external edge. Recorded internal edges stay tight while only variables of
+current nodes change, since the endpoints of such an edge lie in the same
+current node.
+
+\newpage
+\subsection{An alternating search}
+
+Maintain a matching on current nodes using tight edges, initially empty.
+Begin each search with an alternating forest rooted at all unmatched
+nodes. Even-depth nodes are outer and odd-depth nodes inner. Edges down
+from outer nodes are unmatched. Each inner node has just one child, its
+matched mate. Nodes outside the forest occur in matched pairs and are
+called unseen. Apply the following operations whenever possible, giving
+priority to expansion. Fix an order for ties.
+
+\paragraph{Expansion.}
+If an inner nonsingleton has $z_B=0$, open its cycle and drop this set.
+The incoming unmatched tree edge and outgoing matched tree edge attach to
+two children, possibly the same one. Use the even-length route between
+these children on the odd cycle, of length zero if they coincide. Replace
+the inner node by this path, starting and ending at inner depth. The first
+cycle edge of a nonempty path is matched, the next unmatched, and so on.
+The path uses an odd number of children. The remaining even number lie
+consecutively on the unused part of the cycle and can be paired there as
+unseen pairs. The existing descendants retain their depth parity. The
+deleted variable was zero, preserving feasibility and tightness.
+
+\paragraph{Growth.}
+Given a tight edge from an outer node to an unseen node, attach this edge
+and the unseen node's matched edge to the forest. The two new nodes are
+respectively inner and outer.
+
+\paragraph{An edge between distinct outer nodes.}
+If a tight edge joins two trees, the paths from their roots together with
+the edge form an alternating path starting and ending with unmatched
+edges. Flip membership along this path, increasing the matching size by
+one, and end the search.
+
+If both ends lie in one tree, their lowest common ancestor is outer,
+because each inner node has just one child. The tree path between the
+ends has positive even length, including when one end is the ancestor.
+It forms an odd cycle with the tight edge. Every cycle node except the
+ancestor is matched within the cycle. Contract it as an outer node with
+new variable zero. Retain any matching edge to its parent and all forest
+branches leaving the cycle. These branches came from outer nodes, since
+each inner node on the cycle already has its only child there. Thus the
+alternating forest rules persist.
+
+\paragraph{Changing the variables.}
+If roots remain and no operation applies, increase the variables of current
+outer nodes and decrease those of current inner nodes by the same amount.
+Use $y$ for singletons and $z$ otherwise. Keep nested variables fixed.
+Only slacks between distinct outer nodes and between outer and unseen nodes
+can decrease, at rates two and one respectively. Matching and forest edges
+stay tight, as do recorded internal edges. Stop at the first newly tight
+edge of either kind or the first inner nonsingleton variable reaching zero.
+
+Every candidate stopping distance is positive by the preceding operation
+rules. At least one is finite. Otherwise the lower bound could increase
+indefinitely, since its rate is the number of outer nodes minus the number
+of inner nodes. Each nonroot outer node is the unique child of an inner
+node, so this rate equals the positive number of roots. This contradicts
+existence of a perfect matching of finite cost.
+
+\paragraph{Progress within a search.}
+
+A cycle contracted during a search stays outer or lies inside a later
+outer contraction. In particular it cannot expand during that search.
+Expansions consume only sets present at its start. The record is a forest
+on $N$ original leaves with at least three children per internal node,
+so there are at most $(N-1)/2$ stored sets for $N\ge1$. Each expansion
+increases the current node count by at most $N$, and each contraction
+decreases it by at least two. This bounds the number of contractions by
+$O(N^2)$ per search.
+
+\newpage
+\subsection{Termination, optimality, and bit complexity}
+Between structural changes, growth can add only the available nodes. Each variable update enables an operation. Hence a
+search with roots terminates in augmentation after polynomially many
+steps.
+
+Neither expansion nor contraction changes the number of exposed nodes.
+Each augmentation reduces it by two, so there are at most $N/2$ searches.
+When no root remains, lift the matching through the records. All chosen
+edges are tight and every stored odd cut is crossed exactly once. Its
+cost equals the lower bound from~\eqref{eq:dual}, proving optimality.
+The empty graph needs no search.
+
+The forest and cycle operations can be performed by scanning records of
+polynomial size. Clear denominators of the constructed matching instance
+by their product, whose bit length is at most the sum of the input bit
+lengths for that instance. Each update uses sums, differences, comparisons
+and possibly division by two. A common dyadic denominator gains at most
+one bit per update. If $K$ is the largest current absolute variable or
+edge cost, enlarged to at least one, each slack has magnitude $O(NK)$ by
+the bound on stored sets. The new maximum is therefore at most a polynomial
+factor times $K$. Polynomially many updates give polynomial bit length
+for both numerators and denominators.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\raggedright
+\setlength{\itemsep}{5pt}
+\bibitem{csx}
+Y. Chen, K. Shi, and C. Xu.
+An optimal algorithm for the Stacker Crane Problem on fixed topologies.
+In \emph{36th International Symposium on Algorithms and Computation (ISAAC 2025)},
+LIPIcs \textbf{359} (2025), 18:1--18:12.
+\doi{10.4230/LIPIcs.ISAAC.2025.18}.
+
+\bibitem{flowers}
+J. Edmonds.
+Paths, trees, and flowers.
+\emph{Canadian Journal of Mathematics} \textbf{17} (1965), 449--467.
+\doi{10.4153/CJM-1965-045-4}.
+
+\bibitem{poly}
+J. Edmonds.
+Maximum matching and a polyhedron with 0,1-vertices.
+\emph{Journal of Research of the National Bureau of Standards, Section B:
+Mathematics and Mathematical Physics} \textbf{69B} (1965), nos.~1--2, 125--130.
+\doi{10.6028/jres.069B.013}.
+
+\bibitem{floyd}
+R. W. Floyd.
+Algorithm 97: Shortest path.
+\emph{Communications of the ACM} \textbf{5} (1962), no.~6, 345.
+\doi{10.1145/367766.368168}.
+
+\bibitem{fhk}
+G. N. Frederickson, M. S. Hecht, and C. E. Kim.
+Approximation algorithms for some routing problems.
+\emph{SIAM Journal on Computing} \textbf{7} (1978), no.~2, 178--193.
+\doi{10.1137/0207017}.
+
+\bibitem{hierholzer}
+C. Hierholzer and C. Wiener.
+Ueber die M\"oglichkeit, einen Linienzug ohne Wiederholung und ohne
+Unterbrechung zu umfahren.
+\emph{Mathematische Annalen} \textbf{6} (1873), no.~1, 30--32.
+\doi{10.1007/BF01442866}.
+
+\bibitem{kruskal}
+J. B. Kruskal, Jr.
+On the shortest spanning subtree of a graph and the traveling salesman problem.
+\emph{Proceedings of the American Mathematical Society} \textbf{7} (1956),
+no.~1, 48--50. \doi{10.1090/S0002-9939-1956-0078686-7}.
+
+\bibitem{kuhn}
+H. W. Kuhn.
+The Hungarian method for the assignment problem.
+\emph{Naval Research Logistics Quarterly} \textbf{2} (1955), nos.~1--2,
+83--97. \doi{10.1002/nav.3800020109}.
+\end{thebibliography}
+\endgroup
+\end{document}

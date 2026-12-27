@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite the preprint for the algorithm and the software for the finite checks."
+type: software
+title: "Deterministic polynomial-time approximation strictly below 9/5 for the symmetric metric Stacker Crane Problem"
+authors:
+  - family-names: Peng
+    given-names: Qian
+    email: qianpeng@student.unimelb.edu.au
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+version: "1.0.0"
+date-released: "2026-12-28"
+repository-code: "https://github.com/zxcipo753/metric-stacker-crane-below-nine-fifths"
+keywords:
+  - Stacker Crane Problem
+  - approximation algorithms
+  - weighted matching
+  - metric routing
+preferred-citation:
+  type: unpublished
+  status: preprint
+  title: "Deterministic polynomial-time approximation strictly below 9/5 for the symmetric metric Stacker Crane Problem"
+  authors:
+    - family-names: Peng
+      given-names: Qian
+      email: qianpeng@student.unimelb.edu.au
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+  year: 2026
+  date-released: "2026-12-28"
+  url: "https://github.com/zxcipo753/metric-stacker-crane-below-nine-fifths"
